@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的收藏夹 - Bookmark Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --primary-hover: #5a67d8;
+            --secondary-color: #764ba2;
+            --success-color: #48bb78;
+            --danger-color: #f56565;
+            --warning-color: #ed8936;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --card-hover-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --border-color: #e2e8f0;
+            --bg-light: #f7fafc;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Header Styles */
+        .header {
+            background: var(--bg-gradient);
+            padding: 2rem 0;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .header-content {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header-title {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+        }
+
+        /* Search and Actions Bar */
+        .action-bar {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.875rem 3rem 0.875rem 1.25rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            outline: none;
+        }
+
+        .btn-primary {
+            background: var(--bg-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Bookmarks Grid */
+        .bookmarks-container {
+            min-height: 400px;
+        }
+
+        .bookmarks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .bookmark-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .bookmark-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--bg-gradient);
+            transform: scaleX(0);
+            transition: var(--transition);
+        }
+
+        .bookmark-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--card-hover-shadow);
+        }
+
+        .bookmark-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .bookmark-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+        }
+
+        .bookmark-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .bookmark-actions {
+            opacity: 0;
+            display: flex;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .bookmark-card:hover .bookmark-actions {
+            opacity: 1;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            background: var(--bg-light);
+            color: var(--text-secondary);
+        }
+
+        .icon-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .icon-btn.edit:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .icon-btn.delete:hover {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .bookmark-content {
+            flex: 1;
+        }
+
+        .bookmark-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .bookmark-url {
+            color: var(--primary-color);
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bookmark-url:hover {
+            text-decoration: underline;
+        }
+
+        .bookmark-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .bookmark-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.375rem 0.875rem;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            color: var(--primary-color);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .bookmark-date {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .empty-text {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            min-width: 40px;
+            height: 40px;
+            padding: 0.5rem;
+            border: 2px solid var(--border-color);
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .page-btn:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .page-btn.active {
+            background: var(--bg-gradient);
+            color: white;
+            border-color: transparent;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: var(--bg-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .close-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: var(--bg-light);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        .close-btn:hover {
+            background: var(--danger-color);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: var(--transition);
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-input:disabled {
+            background: var(--bg-light);
+            cursor: not-allowed;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .form-actions .btn {
+            flex: 1;
+        }
+
+        /* Confirm Dialog */
+        .confirm-dialog {
+            text-align: center;
+        }
+
+        .confirm-icon {
+            font-size: 4rem;
+            color: var(--warning-color);
+            margin-bottom: 1rem;
+        }
+
+        .confirm-text {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 2rem;
+            }
+
+            .action-bar {
+                flex-direction: column;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .btn-group {
+                width: 100%;
+            }
+
+            .btn {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .bookmarks-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+            }
+
+            .pagination {
+                gap: 0.25rem;
+            }
+
+            .page-btn {
+                min-width: 36px;
+                height: 36px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .header {
+                padding: 1.5rem 0;
+            }
+
+            .header-title {
+                font-size: 1.75rem;
+            }
+
+            .bookmark-card {
+                padding: 1.25rem;
+            }
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 2000;
+            animation: slideInRight 0.3s;
+        }
+
+        .toast.active {
+            display: flex;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .toast-icon {
+            font-size: 1.5rem;
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="header-title">📚 我的收藏夹</h1>
+                <p class="header-subtitle">优雅管理您的网站收藏</p>
+            </div>
+
+            <div class="action-bar">
+                <div class="search-box">
+                    <input type="text" class="search-input" id="searchInput" placeholder="搜索网址、名称或标签...">
+                    <span class="search-icon">🔍</span>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="addBtn">
+                        ➕ 添加网址
+                    </button>
+                    <button class="btn btn-secondary" id="exportBtn">
+                        📊 导出Excel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="bookmarks-container">
+            <div class="bookmarks-grid" id="bookmarksGrid"></div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination"></div>
+    </main>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal" id="bookmarkModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">添加网址</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <form id="bookmarkForm">
+                <input type="hidden" id="bookmarkId">
+
+                <div class="form-group">
+                    <label class="form-label" for="bookmarkName">网站名称</label>
+                    <input type="text" class="form-input" id="bookmarkName" required placeholder="例如：Google">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="bookmarkUrl">网址</label>
+                    <input type="url" class="form-input" id="bookmarkUrl" required placeholder="https://www.example.com">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="bookmarkTag">分类标签</label>
+                    <input type="text" class="form-input" id="bookmarkTag" placeholder="例如：搜索引擎">
+                </div>
+
+                <div class="form-group" id="dateGroup" style="display: none;">
+                    <label class="form-label" for="bookmarkDate">创建日期</label>
+                    <input type="text" class="form-input" id="bookmarkDate" disabled>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">取消</button>
+                    <button type="submit" class="btn btn-primary">💾 保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="confirm-dialog">
+                <div class="confirm-icon">⚠️</div>
+                <p class="confirm-text">确定要删除这个收藏吗？<br>此操作无法撤销。</p>
+                <div class="form-actions">
+                    <button class="btn btn-secondary" id="cancelDelete">取消</button>
+                    <button class="btn btn-primary" id="confirmDelete" style="background: var(--danger-color);">删除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span class="toast-icon" id="toastIcon"></span>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        // IndexedDB Setup
+        const DB_NAME = 'BookmarkDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'bookmarks';
+        let db;
+
+        // Pagination
+        const ITEMS_PER_PAGE = 12;
+        let currentPage = 1;
+        let totalItems = 0;
+        let currentFilter = '';
+
+        // Initialize Database
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => {
+                    db = request.result;
+                    resolve(db);
+                };
+
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        const objectStore = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+                        objectStore.createIndex('name', 'name', { unique: false });
+                        objectStore.createIndex('url', 'url', { unique: false });
+                        objectStore.createIndex('tag', 'tag', { unique: false });
+                        objectStore.createIndex('date', 'date', { unique: false });
+                    }
+                };
+            });
+        }
+
+        // CRUD Operations
+        function addBookmark(bookmark) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([STORE_NAME], 'readwrite');
+                const objectStore = transaction.objectStore(STORE_NAME);
+                const request = objectStore.add(bookmark);
+
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function updateBookmark(bookmark) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([STORE_NAME], 'readwrite');
+                const objectStore = transaction.objectStore(STORE_NAME);
+                const request = objectStore.put(bookmark);
+
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function deleteBookmark(id) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([STORE_NAME], 'readwrite');
+                const objectStore = transaction.objectStore(STORE_NAME);
+                const request = objectStore.delete(id);
+
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function getAllBookmarks() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([STORE_NAME], 'readonly');
+                const objectStore = transaction.objectStore(STORE_NAME);
+                const request = objectStore.getAll();
+
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // Search and Filter
+        function searchBookmarks(query) {
+            return getAllBookmarks().then(bookmarks => {
+                if (!query) return bookmarks;
+
+                const lowerQuery = query.toLowerCase();
+                return bookmarks.filter(bookmark => {
+                    return (
+                        (bookmark.name && bookmark.name.toLowerCase().includes(lowerQuery)) ||
+                        (bookmark.url && bookmark.url.toLowerCase().includes(lowerQuery)) ||
+                        (bookmark.tag && bookmark.tag.toLowerCase().includes(lowerQuery))
+                    );
+                });
+            });
+        }
+
+        // Display Functions
+        function displayBookmarks(bookmarks, page = 1) {
+            const grid = document.getElementById('bookmarksGrid');
+            const start = (page - 1) * ITEMS_PER_PAGE;
+            const end = start + ITEMS_PER_PAGE;
+            const paginatedBookmarks = bookmarks.slice(start, end);
+
+            if (bookmarks.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-icon">📭</div>
+                        <p class="empty-text">还没有收藏任何网址<br>点击"添加网址"开始收藏吧！</p>
+                    </div>
+                `;
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+
+            grid.innerHTML = paginatedBookmarks.map(bookmark => {
+                const initial = bookmark.name ? bookmark.name.charAt(0).toUpperCase() : '🔖';
+                return `
+                    <div class="bookmark-card" data-id="${bookmark.id}">
+                        <div class="bookmark-header">
+                            <div class="bookmark-icon">${initial}</div>
+                            <div class="bookmark-actions">
+                                <button class="icon-btn edit" onclick="editBookmark(${bookmark.id})" title="编辑">✏️</button>
+                                <button class="icon-btn delete" onclick="confirmDeleteBookmark(${bookmark.id})" title="删除">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="bookmark-content">
+                            <h3 class="bookmark-title">${escapeHtml(bookmark.name)}</h3>
+                            <a href="${escapeHtml(bookmark.url)}" class="bookmark-url" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+                                ${escapeHtml(bookmark.url)}
+                            </a>
+                        </div>
+                        <div class="bookmark-footer">
+                            ${bookmark.tag ? `<span class="bookmark-tag">🏷️ ${escapeHtml(bookmark.tag)}</span>` : '<span></span>'}
+                            <span class="bookmark-date">📅 ${bookmark.date}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Add click event to open URL
+            document.querySelectorAll('.bookmark-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (!e.target.closest('.bookmark-actions') && !e.target.closest('.bookmark-url')) {
+                        const url = card.querySelector('.bookmark-url').href;
+                        window.open(url, '_blank');
+                    }
+                });
+            });
+
+            displayPagination(bookmarks.length, page);
+        }
+
+        function displayPagination(total, current) {
+            totalItems = total;
+            currentPage = current;
+            const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
+            const pagination = document.getElementById('pagination');
+
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let pages = [];
+
+            // Previous button
+            pages.push(`
+                <button class="page-btn" ${current === 1 ? 'disabled' : ''} onclick="goToPage(${current - 1})">
+                    ‹
+                </button>
+            `);
+
+            // Page numbers
+            let startPage = Math.max(1, current - 2);
+            let endPage = Math.min(totalPages, current + 2);
+
+            if (startPage > 1) {
+                pages.push(`<button class="page-btn" onclick="goToPage(1)">1</button>`);
+                if (startPage > 2) {
+                    pages.push(`<span style="padding: 0 0.5rem;">...</span>`);
+                }
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                pages.push(`
+                    <button class="page-btn ${i === current ? 'active' : ''}" onclick="goToPage(${i})">
+                        ${i}
+                    </button>
+                `);
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    pages.push(`<span style="padding: 0 0.5rem;">...</span>`);
+                }
+                pages.push(`<button class="page-btn" onclick="goToPage(${totalPages})">${totalPages}</button>`);
+            }
+
+            // Next button
+            pages.push(`
+                <button class="page-btn" ${current === totalPages ? 'disabled' : ''} onclick="goToPage(${current + 1})">
+                    ›
+                </button>
+            `);
+
+            pagination.innerHTML = pages.join('');
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            refreshBookmarks();
+        }
+
+        async function refreshBookmarks() {
+            const bookmarks = await searchBookmarks(currentFilter);
+            displayBookmarks(bookmarks, currentPage);
+        }
+
+        // Modal Functions
+        function openModal(title = '添加网址') {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('bookmarkModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('bookmarkModal').classList.remove('active');
+            document.getElementById('confirmModal').classList.remove('active');
+            document.getElementById('bookmarkForm').reset();
+            document.getElementById('bookmarkId').value = '';
+            document.getElementById('dateGroup').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const messageEl = document.getElementById('toastMessage');
+
+            toast.className = `toast ${type} active`;
+            icon.textContent = type === 'success' ? '✅' : '❌';
+            messageEl.textContent = message;
+
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+
+        // Utility Functions
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}`;
+        }
+
+        // Event Handlers
+        async function editBookmark(id) {
+            const bookmarks = await getAllBookmarks();
+            const bookmark = bookmarks.find(b => b.id === id);
+
+            if (bookmark) {
+                document.getElementById('bookmarkId').value = bookmark.id;
+                document.getElementById('bookmarkName').value = bookmark.name;
+                document.getElementById('bookmarkUrl').value = bookmark.url;
+                document.getElementById('bookmarkTag').value = bookmark.tag || '';
+                document.getElementById('bookmarkDate').value = bookmark.date;
+                document.getElementById('dateGroup').style.display = 'block';
+                openModal('编辑网址');
+            }
+        }
+
+        let deleteId = null;
+
+        function confirmDeleteBookmark(id) {
+            deleteId = id;
+            document.getElementById('confirmModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        async function performDelete() {
+            if (deleteId) {
+                try {
+                    await deleteBookmark(deleteId);
+                    showToast('删除成功！', 'success');
+                    deleteId = null;
+                    closeModal();
+                    refreshBookmarks();
+                } catch (error) {
+                    showToast('删除失败：' + error.message, 'error');
+                }
+            }
+        }
+
+        // Export to Excel
+        async function exportToExcel() {
+            const bookmarks = await getAllBookmarks();
+
+            if (bookmarks.length === 0) {
+                showToast('没有数据可导出', 'error');
+                return;
+            }
+
+            // Create CSV content
+            let csv = '\uFEFF'; // UTF-8 BOM
+            csv += 'ID,网站名称,网址,分类标签,创建日期\n';
+
+            bookmarks.forEach(bookmark => {
+                csv += `${bookmark.id},"${bookmark.name}","${bookmark.url}","${bookmark.tag || ''}","${bookmark.date}"\n`;
+            });
+
+            // Create download link
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', `bookmarks_${formatDate(new Date()).replace(/[: ]/g, '_')}.csv`);
+            link.style.visibility = 'hidden';
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast('导出成功！', 'success');
+        }
+
+        // Event Listeners
+        document.getElementById('addBtn').addEventListener('click', () => {
+            openModal('添加网址');
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', exportToExcel);
+
+        document.getElementById('closeModal').addEventListener('click', closeModal);
+        document.getElementById('cancelBtn').addEventListener('click', closeModal);
+        document.getElementById('cancelDelete').addEventListener('click', closeModal);
+        document.getElementById('confirmDelete').addEventListener('click', performDelete);
+
+        // Close modal on outside click
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+        });
+
+        // Search
+        let searchTimeout;
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                currentFilter = e.target.value.trim();
+                currentPage = 1;
+                refreshBookmarks();
+            }, 300);
+        });
+
+        // Form Submit
+        document.getElementById('bookmarkForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const id = document.getElementById('bookmarkId').value;
+            const bookmark = {
+                name: document.getElementById('bookmarkName').value.trim(),
+                url: document.getElementById('bookmarkUrl').value.trim(),
+                tag: document.getElementById('bookmarkTag').value.trim(),
+                date: id ? document.getElementById('bookmarkDate').value : formatDate(new Date())
+            };
+
+            if (id) {
+                bookmark.id = parseInt(id);
+            }
+
+            try {
+                if (id) {
+                    await updateBookmark(bookmark);
+                    showToast('更新成功！', 'success');
+                } else {
+                    await addBookmark(bookmark);
+                    showToast('添加成功！', 'success');
+                }
+
+                closeModal();
+                refreshBookmarks();
+            } catch (error) {
+                showToast('操作失败：' + error.message, 'error');
+            }
+        });
+
+        // Initialize App
+        (async function init() {
+            try {
+                await initDB();
+                await refreshBookmarks();
+            } catch (error) {
+                console.error('初始化失败:', error);
+                showToast('初始化失败：' + error.message, 'error');
+            }
+        })();
+    </script>
+</body>
+</html>
